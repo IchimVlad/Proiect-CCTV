@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+
+<html lang="ro">
+
+<head>
+
+  <meta charset="utf-8" />
+
+  <title>ESP32-CAM • Panou Supraveghere</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://kit.fontawesome.com/1c1b3f0f7b.js" crossorigin="anonymous"></script>
+
+
+
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+
+    :root{
+
+      --bg:#0f1720;
+
+
+
+      --panel:#0b1220;
+
+
+
+      --accent:#0ea5a0; /* teal */
+
+
+
+      --danger:#ff3b30;
+
+
+
+      --muted: #9aa4ad;
+
+
+
+      --glass: rgba(255,255,255,0.04);
+
+
+
+      --glass-2: rgba(255,255,255,0.02);
+
+
+
+      --radius:12px;
+
+
+
+      --shadow: 0 8px 30px rgba(2,6,23,0.6);
+
+
+
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+
+
+
+    }
+
+
+
+    *{box-sizing:border-box}
+
+
+
+    html,body{height:100%}
+
+
+
+    body{
+
+
+
+      margin:0;
+
+
+
+      background: linear-gradient(180deg,#071018 0%, #0f1720 100%);
+
+
+
+      color:#e6eef3;
+
+
+
+      -webkit-font-smoothing:antialiased;
+
+
+
+      -moz-osx-font-smoothing:grayscale;
+
+
+    }
+
+
+
+    /* Layout */
+
+
+    .container{
+
+
+      max-width:1200px;
+
+
+      margin:28px auto;
+
+
+      display:grid;
+
+
+      grid-template-columns: 1fr 320px;
+
+
+
+      gap:20px;
+
+
+      padding:20px;
+
+
+    }
+
+
+    /* Header */
+
+
+    header{
+
+
+      grid-column: 1 / -1;
+
+
+      display:flex;
+
+
+      align-items:center;
+
+
+      justify-content:space-between;
+
+
+      gap:12px;
+
+
+      margin-bottom:6px;
+
+    }
+
+
+    .title {
+
+
+      display:flex;
+
+      gap:12px;
+
+      align-items:center;
+
+    }
+
+    .logo {
+
+      width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#042532,#0b6b67);display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:var(--shadow);
+
+    }
+
+    h1{font-size:1.05rem;margin:0}
+
+
+
+    p.subtitle{margin:0;color:var(--muted);font-size:0.9rem}
+
+
+
+    /* Main video panel */
+
+    .video-pane{
+
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.03));
+
+      border-radius:var(--radius);
+
+      padding:14px;
+
+      box-shadow:var(--shadow);
+
+      position:relative;
+
+      min-height:480px;
+
+      display:flex;
+
+      flex-direction:column;
+
+      gap:12px;
+
+    }
+
+    .video-wrapper{
+
+      position:relative;
+
+      flex:1;
+
+      display:flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      overflow:hidden;
+
+      border-radius:10px;
+
+      background:var(--glass-2);
+
+      padding:6px;
+
+    }
+
+    /* video image */
+
+    .video-wrapper img.stream {
+
+      width:100%;
+
+      max-height:720px;
+
+      object-fit:cover;
+
+      display:block;
+
+      border-radius:8px;
+
+      box-shadow: 0 12px 40px rgba(2,6,23,0.6);
+
+    }
+
+    /* overlay info on top of stream */
+
+    .overlay {
+
+      position:absolute;
+
+      left:30px;
+
+      top:30px;
+
+      display:flex;
+
+      gap:10px;
+
+      align-items:center;
+
+      z-index:20;
+
+    }
+
+    .rec {
+
+
+
+      display:flex;gap:8px;align-items:center;
+
+
+
+      background: rgba(0,0,0,0.45);
+
+
+
+      padding:8px 12px;border-radius:999px;
+
+
+
+      border: 1px solid rgba(255,255,255,0.04);
+
+
+
+      backdrop-filter: blur(4px);
+
+    }
+
+    .dot {
+
+
+      width:12px;height:12px;border-radius:50%;
+
+
+      background:var(--danger);
+
+
+      box-shadow: 0 0 10px rgba(255,59,48,0.7);
+
+
+      animation: blink 1.2s linear infinite;
+
+
+    }
+
+    @keyframes blink {50%{opacity:0.15}}
+
+
+    .time{
+
+      background: rgba(2,6,23,0.6);
+
+      padding:8px 12px;border-radius:8px;
+
+      font-weight:600;
+
+      border:1px solid rgba(255,255,255,0.03);
+
+    }
+
+
+    /* Person counter badge bottom-left */
+
+
+    .person-badge{
+
+
+      position:absolute;
+
+
+      left:30px;
+
+
+      bottom:30px;
+
+
+      background: linear-gradient(180deg, rgba(14,165,160,0.12), rgba(14,165,160,0.06));
+
+
+      padding:10px 14px;border-radius:12px;
+
+
+      display:flex;gap:10px;align-items:center;
+
+
+      border:1px solid rgba(14,165,160,0.12);
+
+
+      backdrop-filter: blur(4px);
+
+
+      font-weight:700;
+
+
+      z-index:20;
+
+
+    }
+
+
+    /* Controls bottom-right */
+
+    .controls {
+
+      position:absolute;
+
+      right:30px;
+
+      bottom:30px;
+
+      display:flex;
+
+      gap:10px;
+
+      z-index:40;
+
+    }
+
+    .btn {
+
+      background:var(--glass);
+
+      border:1px solid rgba(255,255,255,0.04);
+
+      padding:10px 12px;border-radius:10px; cursor:pointer;
+
+      display:inline-flex;align-items:center;gap:8px;font-weight:600;
+
+      transition:transform .12s ease, background .12s ease;
+
+    }
+
+    .btn:hover{ transform:translateY(-3px) }
+
+    .btn.primary{
+
+      background:linear-gradient(90deg,#044d4a,var(--accent));
+
+      color:white;
+
+      border:none;
+
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+
+    }
+
+
+    /* Small PTZ cluster */
+
+
+    .ptz {
+
+
+      display:flex;flex-direction:column;gap:6px;
+
+
+
+      background: rgba(0,0,0,0.45); padding:8px;border-radius:10px;
+
+
+
+      border:1px solid rgba(255,255,255,0.03);
+
+
+
+    }
+
+
+
+    .ptz-row{display:flex;gap:6px}
+
+
+
+    .small{padding:8px;border-radius:8px;font-size:0.9rem}
+
+
+
+
+    /* Right panel */
+
+
+
+    .side-panel{
+
+
+
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+
+
+
+      border-radius:var(--radius);
+
+
+
+      padding:12px;
+
+
+
+      height:calc(100% - 0px);
+
+
+
+      box-shadow:var(--shadow);
+
+
+
+      display:flex;
+
+
+
+      flex-direction:column;
+
+
+
+      gap:12px;
+
+
+
+    }
+
+
+
+    .panel-section { background:var(--panel); padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.02) }
+
+
+
+    .status-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+
+
+    .status-item{display:flex;flex-direction:column}
+
+
+
+    .status-item strong{font-size:0.95rem}
+
+
+
+    .log {
+
+
+
+      margin-top:8px;
+
+
+
+      max-height:340px;
+
+
+
+      overflow:auto;
+
+
+
+      border-radius:8px;
+
+
+
+      padding:8px;
+
+
+
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.03));
+
+
+
+      font-size:0.9rem; color:var(--muted);
+
+
+
+    }
+
+
+
+    .log-entry{padding:8px 6px;border-bottom:1px dashed rgba(255,255,255,0.02)}
+
+
+
+    .muted{color:var(--muted);font-size:0.9rem}
+
+
+
+
+
+
+
+    /* Footer small */
+
+
+
+    footer { grid-column:1/-1; text-align:center; color:var(--muted); font-size:0.85rem; margin-top:6px; }
+
+
+
+
+
+
+
+    /* Responsive */
+
+
+
+    @media (max-width:980px){
+
+
+
+      .container{grid-template-columns:1fr; padding:12px}
+
+
+
+      .side-panel{order:2}
+
+
+
+    }
+
+
+
+
+
+
+
+    /* Detection boxes container (for future use) */
+
+
+
+    .detections {
+
+
+
+      position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:25;
+
+
+
+    }
+
+
+
+    /* Clasa .box a fost eliminată pentru a nu mai desena chenare roșii */
+
+
+
+  </style>
+
+
+
+</head>
+
+
+
+<body>
+
+
+
+  <div class="container">
+
+
+
+    <header>
+
+
+
+      <div class="title">
+
+
+
+        <div class="logo">CAM</div>
+
+
+
+        <div>
+
+
+
+          <h1>ESP32-CAM • Camera Intrare</h1>
+
+
+
+          <p class="subtitle">Detecție persoane • Flux live • Interfață de supraveghere</p>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+
+
+
+
+
+      <div style="display:flex;gap:12px;align-items:center">
+
+
+
+        <div class="muted">Stare server: <span id="serverState">conectare…</span></div>
+
+
+
+        <div style="font-size:0.9rem;color:var(--muted)">IP: <strong id="cameraIp">-</strong></div>
+
+
+
+      </div>
+
+
+
+    </header>
+
+
+
+
+
+
+
+        <main class="video-pane">
+
+
+
+      <div class="video-wrapper" id="videoArea">
+
+
+
+                <img id="stream" class="stream" src="{{ url_for('video_feed') }}" alt="Video Stream">
+
+
+
+
+
+
+
+                <div class="detections" id="detections"></div>
+
+
+
+
+
+
+
+                <div class="overlay">
+
+
+
+          <div class="rec" title="Înregistrare activă">
+
+
+
+            <div class="dot" id="recDot"></div>
+
+
+
+            <div class="muted" style="font-size:0.95rem">REC</div>
+
+
+
+          </div>
+
+
+
+                    <div class="time" id="timeDisplay">--:--</div>
+
+        </div>
+
+
+
+
+
+
+
+                <div class="person-badge" id="personBadge" title="Număr persoane detectate">
+
+
+
+          <i class="fa-solid fa-person" style="opacity:0.9"></i>
+
+
+
+          <div>
+
+
+
+            <div style="font-size:0.82rem;color:var(--muted)">Persoane</div>
+
+
+
+            <div id="personCount" style="font-size:1.1rem">0</div>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+
+
+
+
+                <div class="controls" aria-hidden="false">
+  <div class="ptz" role="group" aria-label="PTZ controls">
+    <div class="ptz-row">
+  <button class="btn small" title="Stânga" onclick="ptz('stanga')">
+    <i class="fa-solid fa-angle-left"></i>
+  </button>
+  <button class="btn small" title="Home" onclick="ptz('home')">
+    <i class="fa-solid fa-stop"></i>
+  </button>
+  <button class="btn small" title="Dreapta" onclick="ptz('dreapta')">
+    <i class="fa-solid fa-angle-right"></i>
+  </button>
+</div>
+  </div>
+
+  <button class="btn" id="snapBtn" onclick="snapshot()" title="Fă snapshot">
+    <i class="fa-solid fa-camera"></i> Snap
+  </button>
+
+  <button class="btn primary" id="fullBtn" onclick="toggleFullscreen()" title="Fullscreen">
+    <i class="fa-solid fa-expand"></i>
+  </button>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+
+
+
+
+
+
+
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+
+
+
+        <div class="muted">Flux: <strong id="streamStatus">online</strong></div>
+
+
+
+        <div class="muted">FPS: <strong id="fps">—</strong></div>
+
+
+
+              </div>
+
+
+
+    </main>
+
+
+
+
+
+
+
+        <aside class="side-panel">
+
+
+
+      <div class="panel-section">
+
+
+
+        <div style="display:flex;justify-content:space-between;align-items:center">
+
+
+
+          <strong>Status Camera</strong>
+
+
+
+          <div style="display:flex;gap:8px;align-items:center">
+
+
+
+            <div style="font-size:0.85rem;color:var(--muted)">Vorbește:</div>
+
+
+
+            <div id="micState" style="color:var(--muted)">—</div>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div style="margin-top:10px" class="status-row">
+
+
+
+          <div class="status-item">
+
+
+
+            <small class="muted">Ultima detecție</small>
+
+
+
+            <strong id="lastSeen">—</strong>
+
+
+
+          </div>
+
+
+
+
+
+
+
+          <div class="status-item" style="text-align:right">
+
+
+
+            <small class="muted">Recordare</small>
+
+
+
+            <strong id="recState">on</strong>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+        
+
+
+
+      </div>
+
+
+
+
+
+
+
+      <div class="panel-section">
+
+
+
+        <strong>Evenimente</strong>
+
+
+
+        <div class="log" id="eventLog" aria-live="polite">
+
+
+
+          <div class="log-entry">Nicio activitate recentă</div>
+
+
+
+        </div>
+
+
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+
+
+
+          <button class="btn" onclick="clearLog()"><i class="fa-solid fa-broom"></i> Curăță</button>
+
+
+
+          <button class="btn" onclick="downloadLog()"><i class="fa-solid fa-file-arrow-down"></i> Export</button>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+
+
+
+
+
+      <div class="panel-section">
+
+
+
+        <strong>Setări rapide</strong>
+
+
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+
+
+
+          <label class="muted"><input type="checkbox" id="toggleRec" checked> Înregistrare</label>
+
+
+
+          <label class="muted"><input type="checkbox" id="toggleDetect" checked> Detecție persoane</label>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+
+
+
+
+
+    </aside>
+
+
+
+
+
+
+
+    <footer>Apasă <b>Ctrl+C</b> în terminal pentru a opri serverul Flask • Interfața creată de tine</footer>
+
+
+
+  </div>
+
+  <script>
+
+
+    const timeDisplay = document.getElementById('timeDisplay');
+
+    const personCountEl = document.getElementById('personCount');
+
+    const eventLog = document.getElementById('eventLog');
+
+    const serverState = document.getElementById('serverState');
+
+    const streamStatus = document.getElementById('streamStatus');
+
+    const lastSeen = document.getElementById('lastSeen');
+
+    const detections = document.getElementById('detections');
+
+
+function updateClock(){
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mm = String(d.getMinutes()).padStart(2,'0');
+
+  const ss = String(d.getSeconds()).padStart(2,'0'); 
+  
+  timeDisplay.textContent = `${hh}:${mm}:${ss}`; 
+}
+
+    setInterval(updateClock,1000);
+
+    updateClock();
+
+    const recDot = document.getElementById('recDot');
+
+    const toggleRec = document.getElementById('toggleRec');
+
+    toggleRec.addEventListener('change', ()=> {
+
+      recDot.style.display = toggleRec.checked ? 'block' : 'none';
+
+      document.getElementById('recState').textContent = toggleRec.checked ? 'on' : 'off';
+
+    });
+
+let lastAlertTime = 0;
+let lastPersonCount = 0;
+
+async function fetchStatus() {
+  try {
+    const res = await fetch('/status', { cache: 'no-store' });
+    if (!res.ok) throw new Error('no');
+    const json = await res.json();
+
+    serverState.textContent = 'ok';
+    streamStatus.textContent = 'online';
+
+    if (json.ip) document.getElementById('cameraIp').textContent = json.ip;
+    if (json.fps !== undefined) document.getElementById('fps').textContent = json.fps;
+
+    const currentTime = Date.now();
+    const persons = json.persons || 0;
+    personCountEl.textContent = persons;
+
+    const personAppeared = persons > lastPersonCount;
+    const enoughTimePassed = (currentTime - lastAlertTime) > 30000; // 30 secunde
+
+    if (persons > 0 && (personAppeared || enoughTimePassed)) {
+      pushLog(`${persons} persoană/persoane detectate`);
+      lastAlertTime = currentTime;
+    }
+
+    lastPersonCount = persons;
+
+    if (json.last_seen)
+      lastSeen.textContent = new Date(json.last_seen).toLocaleString();
+
+  } catch (e) {
+    serverState.textContent = 'offline';
+    streamStatus.textContent = 'offline';
+    document.getElementById('cameraIp').textContent = '-';
+    document.getElementById('fps').textContent = '—';
+  }
+}
+
+setInterval(fetchStatus, 1000);
+fetchStatus();
+
+
+    function pushLog(text){
+
+      const entry = document.createElement('div');
+
+      entry.className = 'log-entry';
+
+      const now = new Date();
+
+      entry.textContent = `[${now.toLocaleTimeString()}] ${text}`;
+
+      eventLog.prepend(entry);
+
+      while(eventLog.children.length>150) eventLog.removeChild(eventLog.lastChild);
+
+
+
+    }
+
+
+    function clearLog(){ eventLog.innerHTML = '<div class="log-entry muted">Nicio activitate recentă</div>'; }
+
+
+
+    function downloadLog(){
+
+
+
+      const lines = Array.from(eventLog.children).map(e=>e.textContent).reverse().join('\\n');
+
+
+
+      const blob = new Blob([lines],{type:'text/plain'});
+
+
+
+      const url = URL.createObjectURL(blob);
+
+
+
+      const a = document.createElement('a');
+
+
+
+      a.href = url; a.download = 'camera_log.txt'; a.click();
+
+
+
+      URL.revokeObjectURL(url);
+
+
+
+    }
+
+
+    async function snapshot(){
+
+      try{
+
+        const res = await fetch('/snapshot', {method:'POST'});
+
+        if(res.ok){
+
+          pushLog('Snapshot salvat');
+
+          alert('Snapshot cerut. Vezi folderul pe server (endpoint /snapshot).');
+
+        } else {
+
+          throw new Error('err');
+
+        }
+
+      } catch(e){
+
+
+        alert('Snapshot nereușit. Endpoint /snapshot lipsă sau server offline.');
+
+      }
+
+    }
+
+
+    async function ptz(action){
+
+      pushLog('PTZ: ' + action);
+
+      try {
+
+        await fetch('/ptz', {
+
+          method:'POST',
+
+          headers:{'Content-Type':'application/json'},
+
+          body: JSON.stringify({action})
+
+        });
+
+      } catch(e){
+
+        
+      }
+
+
+
+    }
+
+    function toggleFullscreen(){
+
+
+      const el = document.getElementById('videoArea');
+
+
+
+      if(!document.fullscreenElement){
+
+
+
+        el.requestFullscreen?.();
+
+
+
+      } else {
+
+
+
+        document.exitFullscreen?.();
+
+
+
+      }
+
+
+
+    }
+
+    function drawBoxes(dets){
+
+      detections.innerHTML = '';
+
+      const img = document.getElementById('stream');
+
+
+
+      if(!img || img.naturalWidth===0) return;
+
+
+
+      const rect = img.getBoundingClientRect();
+
+
+
+      const imgW = rect.width, imgH = rect.height;
+
+      for(const d of dets){
+
+        const box = document.createElement('div');
+
+
+
+        box.className = 'box'; 
+
+
+
+        const left = (d.x || 0) * imgW;
+
+
+
+        const top = (d.y || 0) * imgH;
+
+
+
+        const w = (d.w || 0) * imgW;
+
+
+
+        const h = (d.h || 0) * imgH;
+
+
+
+        box.style.left = left + 'px';
+
+
+
+        box.style.top  = top  + 'px';
+
+
+
+        box.style.width = Math.max(20,w) + 'px';
+
+
+
+        box.style.height= Math.max(20,h) + 'px';
+
+
+        const label = document.createElement('div');
+
+
+
+        label.textContent = d.label ? `${d.label} ${d.score ? Math.round(d.score*100)+'%' : ''}` : '';
+
+
+
+        label.style.position='absolute';
+
+
+
+        label.style.top='-20px';
+
+
+
+        label.style.left='0';
+
+
+
+        label.style.background='rgba(0,0,0,0.6)';
+
+
+
+        label.style.padding='4px 6px';
+
+
+
+        label.style.fontSize='12px';
+
+
+
+        label.style.borderRadius='6px';
+
+
+
+        box.appendChild(label);
+
+
+
+        detections.appendChild(box);
+
+
+
+      }
+
+
+
+    }
+
+
+    const streamImg = document.getElementById('stream');
+
+
+
+    streamImg.addEventListener('error', ()=> { streamStatus.textContent = 'offline'; serverState.textContent = 'offline'; });
+
+
+
+    streamImg.addEventListener('load', ()=> { streamStatus.textContent = 'online'; serverState.textContent = 'ok'; });
+
+
+    let detVisible = true;
+
+
+
+    streamImg.addEventListener('dblclick', ()=> {
+
+
+
+      detVisible = !detVisible;
+
+
+
+      detections.style.display = detVisible ? 'block' : 'none';
+
+
+
+      pushLog(detVisible ? 'Overlay detecții ON' : 'Overlay detecții OFF');
+
+
+
+    });
+
+
+    pushLog('Interfață încărcată');
+
+    
+
+
+
+
+  </script>
+
+
+
+</body>
+
+
+
+</html>
